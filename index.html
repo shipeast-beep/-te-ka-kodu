@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <title>Čtečka čárových kódů</title>
+  <script type="module">
+    import { BrowserMultiFormatReader } from 'https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/+esm';
+
+    const codeReader = new BrowserMultiFormatReader();
+    const video = document.getElementById('video');
+    const resultBox = document.getElementById('result');
+
+    async function startScanner() {
+      try {
+        const devices = await codeReader.listVideoInputDevices();
+        if (devices.length === 0) {
+          resultBox.textContent = 'Nenalezena žádná kamera.';
+          return;
+        }
+
+        const selectedDeviceId = devices[0].deviceId;
+
+        await codeReader.decodeFromVideoDevice(selectedDeviceId, video, (result, err) => {
+          if (result) {
+            resultBox.textContent = `Nalezený kód: ${result.getText()}`;
+          } else if (err && !(err instanceof ZXing.NotFoundException)) {
+            resultBox.textContent = `Chyba: ${err}`;
+          }
+        });
+      } catch (err) {
+        resultBox.textContent = `Chyba inicializace: ${err}`;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', startScanner);
+  </script>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+
+    video {
+      width: 100%;
+      max-width: 400px;
+      border: 1px solid #ccc;
+      margin-bottom: 10px;
+    }
+
+    #result {
+      font-weight: bold;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Čtečka čárových kódů</h1>
+  <video id="video"></video>
+  <div id="result">Čekám na kód...</div>
+</body>
+</html>
